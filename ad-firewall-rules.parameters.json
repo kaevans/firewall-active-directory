@@ -1,0 +1,22 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "firewallPolicyName": {
+            "value": "vnet-hub-centralus-001-firewall-policy"
+        },
+        
+        "allNetworkIPGroup": {
+            "value": "/subscriptions/67b654bd-3326-4664-a82d-addd4c711698/resourceGroups/rg-ipgroups/providers/Microsoft.Network/ipGroups/ipg-allnetwork-centralus-001"
+        },
+        "identityNetworkGroup": {
+            "value": "/subscriptions/67b654bd-3326-4664-a82d-addd4c711698/resourceGroups/rg-ipgroups/providers/Microsoft.Network/ipGroups/ipg-identity-centralus-001"
+        },
+       "dns-server": {
+            "value": "10.100.10.4"
+        },
+        "location": {
+            "value": "centralus"
+        }
+    }
+}

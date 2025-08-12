@@ -1,0 +1,280 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "firewallPolicyName": {
+            "metadata": {
+                 "description": "The name of the Azure Firewall Policy that will be created."
+            },
+            "type": "String"
+        },
+        "location": {
+            "defaultValue": "[resourceGroup().location]",
+            "type": "String",
+            "metadata": {
+                 "description": "Azure region where the policy object will be created."
+            }
+        },
+        "allNetworkIPGroup": {
+            "metadata": {
+                 "description": "The full resource ID of the IP Group that contains all network IPs."
+            },
+            "type": "String"
+        },
+        "identityNetworkGroup": {
+            "metadata": {
+                 "description": "The full resource ID of the IP Group that contains identity network IPs."
+            },
+            "type": "String"
+        },
+        "dns-server": {
+            "metadata": {
+                 "description": " The DNS server IP address to be used by the firewall policy."
+            },
+            "type": "String"
+        }
+    },
+    "variables": {
+        "ruleCollectionGroupName": "IdentityAndDNS"
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Network/firewallPolicies",
+            "apiVersion": "2024-05-01",
+            "name": "[parameters('firewallPolicyName')]",
+            "location": "[parameters('location')]",
+            "properties": {
+                "sku": {
+                    "tier": "Standard"
+                },
+                "threatIntelMode": "Alert",
+                "dnsSettings": {
+                    "servers": [
+                        "[parameters('dns-server')]"
+                    ],
+                    "enableProxy": true
+                }
+            }
+        },
+        {
+            "type": "Microsoft.Network/firewallPolicies/ruleCollectionGroups",
+            "apiVersion": "2024-05-01",
+            "name": "[concat(parameters('firewallPolicyName'), '/', variables('ruleCollectionGroupName'))]",
+            "location": "[parameters('location')]",
+            "dependsOn": [
+                "[resourceId('Microsoft.Network/firewallPolicies', parameters('firewallPolicyName'))]"
+            ],
+            "properties": {
+                "priority": 10000,
+
+              "ruleCollections": [
+                    {
+                        "name": "AuthenticationAndDNS",                        
+                        "ruleCollectionType": "FirewallPolicyFilterRuleCollection",
+                        "priority": 100,
+                        "action": {
+                            "type": "Allow"
+                        },
+                        "rules": [
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-DNS",
+                                "ipProtocols": [
+                                    "TCP",
+                                    "UDP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "53"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-Time",
+                                "ipProtocols": [
+                                    "UDP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "123"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-LDAP",
+                                "ipProtocols": [
+                                    "TCP",
+                                    "UDP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "389"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-LDAPS",
+                                "ipProtocols": [
+                                    "TCP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "636"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-Kerberos",
+                                "ipProtocols": [
+                                    "UDP",
+                                    "TCP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "88"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-PasswordChange",
+                                "ipProtocols": [
+                                    "TCP",
+                                    "UDP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "464"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-SMB",
+                                "ipProtocols": [
+                                    "TCP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "445"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-EndpointMapper",
+                                "ipProtocols": [
+                                    "TCP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "135"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-LDAPGC",
+                                "ipProtocols": [
+                                    "TCP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "3268",
+                                    "3269"
+                                ]
+                            },
+                            {
+                                "ruleType": "NetworkRule",
+                                "name": "Allow-Ephemeral",
+                                "ipProtocols": [
+                                    "TCP"
+                                ],
+                                "sourceAddresses": [],
+                                "sourceIpGroups": [
+                                    "[parameters('allNetworkIPGroup')]"
+                                ],
+                                "destinationAddresses": [],
+                                "destinationIpGroups": [
+                                    "[parameters('identityNetworkGroup')]"
+                                ],
+                                "destinationFqdns": [],
+                                "destinationPorts": [
+                                    "49152-65535"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}
